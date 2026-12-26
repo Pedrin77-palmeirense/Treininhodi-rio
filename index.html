@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Treino do dia</title>
+<meta name="claude:search" content="Guia de musculação para iniciantes com treinos de segunda a sexta. Mostra o treino do dia e conduz um exercício por vez, com séries, repetições e busca de vídeo.">
+<style>
+:root{color-scheme:light;--bg:#eef1f4;--card:#fff;--tx:#17212b;--mu:#566472;--ac:#1f5fbf;--on:#fff;--ln:#cfd7df;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121a23;--card:#1b2632;--tx:#eef3f8;--mu:#a7b5c3;--ac:#f2c230;--on:#17212b;--ln:#33424f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121a23;--card:#1b2632;--tx:#eef3f8;--mu:#a7b5c3;--ac:#f2c230;--on:#17212b;--ln:#33424f}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1.25rem}
+h1{font-size:2rem;line-height:1.15;margin:.5rem 0}
+p{color:var(--mu)}
+nav{display:flex;gap:.4rem}
+button,a.v{font:inherit;font-weight:600;border:2px solid var(--ln);background:var(--card);color:var(--tx);border-radius:.6rem;padding:.7rem;cursor:pointer;text-align:center;text-decoration:none}
+nav button{flex:1;padding:.5rem 0}
+button[aria-pressed=true]{border-color:var(--ac)}
+.go{display:block;width:100%;background:var(--ac);border-color:var(--ac);color:var(--on);margin:.6rem 0}
+a.v{display:block;margin:.6rem 0}
+ol{padding-left:1.3rem}li{padding:.5rem 0;border-bottom:1px solid var(--ln)}li span{display:block;color:var(--mu)}
+.big{background:var(--card);border-radius:1rem;padding:1.25rem;margin:1rem 0}
+.big b{display:block;font-size:2.4rem;line-height:1.2}
+progress{width:100%;accent-color:var(--ac)}
+</style>
+</head>
+<body>
+<main><nav id="nav" aria-label="Dia da semana"></nav><div id="app"></div></main>
+<script>
+const S='s',D=[
+['Seg','Segunda: pernas A',[['Leg press',3,'10 a 12'],['Cadeira extensora',3,'12 a 15'],['Mesa flexora',3,'12 a 15'],['Cadeira abdutora',2,'12 a 15'],['Panturrilha em pé',3,'12 a 15'],['Prancha',3,'20 a 40 segundos']]],
+['Ter','Terça: peito, ombro e tríceps',[['Supino na máquina',3,'10 a 12'],['Supino inclinado com halteres',3,'10 a 12'],['Peck deck (voador)',2,'12 a 15'],['Desenvolvimento de ombro na máquina',3,'10 a 12'],['Elevação lateral',2,'12 a 15'],['Tríceps na polia',3,'10 a 15']]],
+['Qua','Quarta: costas e bíceps',[['Puxada frontal',3,'10 a 12'],['Remada baixa',3,'10 a 12'],['Remada na máquina',2,'10 a 12'],['Crucifixo inverso',2,'12 a 15'],['Rosca direta',3,'10 a 12'],['Rosca martelo',2,'10 a 12']]],
+['Qui','Quinta: pernas B e abdômen',[['Agachamento goblet (com um halter)',3,'10 a 12'],['Levantamento terra romeno com halteres (leve)',3,'10 a 12'],['Afundo parado',2,'10 por perna'],['Cadeira flexora',3,'12 a 15'],['Panturrilha sentado',3,'12 a 15'],['Abdominal na máquina',3,'12 a 15']]],
+['Sex','Sexta: parte de cima completa',[['Supino na máquina',2,'10 a 12'],['Puxada com pegada neutra',3,'10 a 12'],['Desenvolvimento com halteres',2,'10 a 12'],['Remada unilateral com halter',2,'10 a 12 por lado'],['Rosca alternada',2,'10 a 12'],['Tríceps corda',2,'12 a 15']]]];
+const V={'Leg press':'FeZ8D00iK5E','Cadeira extensora':'mruTNzILY3U','Mesa flexora':'sWSm1pWb3lw','Cadeira abdutora':'hC6NpJTyj1U','Panturrilha em pé':'nm4W5nJB7ZI','Prancha':'Yu0wjtD5FkU'};
+const hoje=new Date().getDay()-1;
+let d=hoje>=0&&hoje<5?hoje:-1,i=-1,leve=false;
+try{leve=localStorage.getItem('leve')==='1'}catch(e){}
+const app=document.getElementById('app'),nav=document.getElementById('nav');
+const ser=n=>leve?2:n;
+function draw(){
+ nav.innerHTML=D.map((x,k)=>`<button data-d="${k}" aria-pressed="${k===d}">${x[0]}</button>`).join('');
+ if(d<0){app.innerHTML='<h1>Hoje é dia de descanso</h1><p>Aproveite para dormir bem e comer direito. Se quiser ver um treino, toque em um dia acima.</p>';return}
+ const [,t,ex]=D[d];
+ if(i<0){app.innerHTML=`<h1>${t}</h1><p>${d===hoje?'Treino de hoje':'Você está vendo outro dia'}</p><button data-a="leve" class="go" aria-pressed="${leve}" style="background:var(--card);color:var(--tx)">${leve?'✓ ':''}Estou nas 2 primeiras semanas (2 séries)</button><button class="go" data-a="next">Começar treino</button><ol>${ex.map(e=>`<li>${e[0]}<span>${ser(e[1])} séries de ${e[2]}</span></li>`).join('')}</ol>`;return}
+ if(i>=ex.length){app.innerHTML='<h1>Treino concluído</h1><p>Anote as cargas que você usou. Até o próximo!</p><button class="go" data-a="home">Voltar ao início</button>';return}
+ const e=ex[i];
+ app.innerHTML=`<p>Exercício ${i+1} de ${ex.length}</p><progress max="${ex.length}" value="${i}"></progress><h1>${e[0]}</h1><div class="big"><b>${ser(e[1])} séries</b><b>${e[2]}</b>${e[2].includes(S+'egundos')?'':'repetições'}<p>Descanse 1 a 2 minutos entre as séries.</p></div>${V[e[0]]?`<iframe width="100%" style="aspect-ratio:16/9;border:0" src="https://www.youtube.com/embed/${V[e[0]]}" title="Vídeo do exercício" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`:''}<a class="v" target="_blank" rel="noopener" href="${V[e[0]]?'https://www.youtube.com/watch?v='+V[e[0]]:'https://www.youtube.com/results?search_query='+encodeURIComponent('como fazer '+e[0]+' execução correta')}">${V[e[0]]?'Assistir ao vídeo':'Ver vídeos no YouTube'}</a><button class="go" data-a="next">${i===ex.length-1?'Concluir treino':'Próximo exercício'}</button><button class="go" data-a="back" style="background:none;color:var(--tx);border-color:var(--ln)">Voltar</button>`;
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ const a=b.dataset.a;
+ if(b.dataset.d){d=+b.dataset.d;i=-1}
+ else if(a==='next')i++;else if(a==='back')i--;else if(a==='home')i=-1;
+ else if(a==='leve'){leve=!leve;try{localStorage.setItem('leve',leve?'1':'0')}catch(e){}}
+ draw();scrollTo(0,0);
+});
+draw();
+</script>
+</body>
+</html>
